@@ -1,0 +1,129 @@
+version: "3.9"
+
+x-agent: &agent-defaults
+  restart: unless-stopped
+  networks: [florica-net]
+  expose: ["8000"]
+
+services:
+  # ===================== Инфраструктура =====================
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-florica}
+      POSTGRES_USER: ${POSTGRES_USER:-florica}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-florica_dev_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../florica_schema_t488.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    networks: [florica-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-florica} -d ${POSTGRES_DB:-florica}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    networks: [florica-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  alloy:
+    image: grafana/alloy:latest
+    restart: unless-stopped
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "/etc/alloy/config.alloy"]
+    environment:
+      GRAFANA_CLOUD_USER: ${GRAFANA_CLOUD_USER:-}
+      GRAFANA_CLOUD_API_KEY: ${GRAFANA_CLOUD_API_KEY:-}
+    networks: [florica-net]
+    expose: ["12345"]
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_SERVER_ROOT_URL: https://${DOMAIN:-florica.md}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes: [grafdata:/var/lib/grafana]
+    networks: [florica-net]
+    expose: ["3000"]
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-certs:/etc/nginx/certs:ro
+    depends_on: [florica_core, grafana]
+    networks: [florica-net]
+
+  # ===================== Ядро =====================
+  florica_core:
+    build: ../florica_core
+    <<: *agent-defaults
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-florica}:${POSTGRES_PASSWORD:-florica_dev_password}@postgres:5432/${POSTGRES_DB:-florica}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-florica-jwt-secret}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # ===================== Агенты (19) =====================
+  flowers_api:         { build: ../flowers_api,         <<: *agent-defaults }
+  designer_agent:      { build: ../designer_agent,      <<: *agent-defaults }
+  content_manager:     { build: ../content_manager,     <<: *agent-defaults }
+  smm_manager:         { build: ../smm_manager,         <<: *agent-defaults }
+  analyst:             { build: ../analyst,             <<: *agent-defaults }
+  community_manager:   { build: ../community_manager,   <<: *agent-defaults }
+  legal_agent:         { build: ../legal_agent,         <<: *agent-defaults }
+  economist:           { build: ../economist,           <<: *agent-defaults }
+  uiux_designer:       { build: ../uiux_designer,       <<: *agent-defaults }
+  florica_logistics:   { build: ../florica_logistics,   <<: *agent-defaults }
+  localization_agent:  { build: ../localization_agent,  <<: *agent-defaults }
+  procurement_agent:   { build: ../procurement_agent,   <<: *agent-defaults }
+  b2b_account_manager: { build: ../b2b_account_manager, <<: *agent-defaults }
+  pr_smm_agent:        { build: ../pr_smm_agent,        <<: *agent-defaults }
+  florist_agent:       { build: ../florist_agent,       <<: *agent-defaults }
+  trust_safety:        { build: ../trust_safety,        <<: *agent-defaults }
+  qa_agent:            { build: ../qa_agent,            <<: *agent-defaults }
+  financial_agent:     { build: ../financial_agent,     <<: *agent-defaults }
+  hr_agent:            { build: ../hr_agent,            <<: *agent-defaults }
+
+  # ===================== Оркестратор =====================
+  orchestrator:
+    build: ../orchestrator
+    <<: *agent-defaults
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+
+  # ===================== Интеграция Poșta =====================
+  posta_integration:
+    build: ../posta_integration
+    <<: *agent-defaults
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-florica}:${POSTGRES_PASSWORD:-florica_dev_password}@postgres:5432/${POSTGRES_DB:-florica}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+networks:
+  florica-net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  grafdata:

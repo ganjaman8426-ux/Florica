@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+pytest>=8.0
+celery>=5.3
+redis>=5.0
+google-api-python-client>=2.0
+google-auth>=2.0
+sqlalchemy>=2.0
+
+# --- Для реальной обработки видео раскомментируйте ---
+# opencv-python>=4.9
+# ffmpeg-python>=0.2
+# google-api-python-client>=2.0   # Google Drive

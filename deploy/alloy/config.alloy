@@ -1,0 +1,13 @@
+// Grafana Alloy: сбор метрик с FastAPI и отправка в Grafana Cloud (или self-hosted Mimir).
+
+prometheus.scrape "florica_app" {
+  targets    = [{"__address__" = "app:8000"}]
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "https://prometheus-prod-01.grafana.net/api/prom/push"
+    // self-hosted вариант: url = "http://mimir:9009/api/v1/push"
+  }
+}

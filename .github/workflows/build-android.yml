@@ -1,0 +1,39 @@
+name: Build Android APK (FLORiCa)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "florica_app/**"
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch: {}  # ручной запуск из интерфейса GitHub
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: florica_app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: florica-app-release-apk
+          path: florica_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

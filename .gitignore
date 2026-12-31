@@ -1,0 +1,34 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# === Зависимости (pip) — не коммитить ===
+flowers_api/.deps/
+*.egg-info/
+.venv/
+venv/
+
+# === Базы данных (SQLite) — генерируются при старте ===
+*.db
+*.sqlite
+*.sqlite3
+
+# === Временные / кэш ===
+.tmp/
+*.log
+.DS_Store
+
+# === Служебные ===
+.decode/
+
+# === Личные файлы (не для Florica-репозитория) ===
+*.docx
+*.xlsx
+*.pdf
+*.xades
+Оценка_ответа_*.txt
+complaint_text.txt
+dsh-voice-whisper/
+make_florica_materials.py
