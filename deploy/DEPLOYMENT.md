@@ -69,17 +69,27 @@ curl -I https://florica.md/grafana/                     # 200 OK
 
 ## 6. Запуск пилота (B2B HoReCa)
 
-Через API `florica_core`:
-1. Завести 10 пилотных заведений (Отель Gloria, Randevu Hotel, ECO Hotel Gagauz Sofrası, Tierra Restaurant, Storys, Gagauz Sofrası, Отель «Юг», Кофейня БРИКА, Гастро-маркет Appetite, BRO ROLLS) — `POST /api/v1/auth/register` (role client_b2b).
-2. Завести флористов — `POST /api/v1/auth/register` (role contractor) + `florist_agent /florists`.
-3. Назначить флориста на заказ — `florist_agent POST /assignments`.
+```bash
+# Засеять 10 заведений + флористов через API
+FLORICA_API_URL="https://florica.md/api/v1" python3 deploy/seed_horeca_pilot.py
+```
 
-## 7. Остановка / обновление
+Заведения: Отель Gloria, Randevu Hotel, ECO Hotel Gagauz Sofrası, Tierra Restaurant,
+Storys, Gagauz Sofrası, Restaurant Select, Andy's Pizza, Loft Cafebar, Muzeu.
+
+## 7. Остановка / обновление / автозапуск
 
 ```bash
-docker compose down        # остановить (данные в volume сохраняются)
-docker compose pull        # обновить образы
-docker compose up -d --build
+# Быстрый redeploy (git pull + Dockerfile + пересборка + перезапуск)
+sudo bash deploy/redeploy.sh
+
+# Вручную
+docker compose down          # остановить (данные в volume сохраняются)
+docker compose up -d --build # пересобрать и запустить
+
+# Автозапуск при перезагрузке сервера (systemd)
+sudo bash deploy/install_systemd.sh
+systemctl status florica.service
 ```
 
 ## 8. Что дальше (этапы после первого запуска)
