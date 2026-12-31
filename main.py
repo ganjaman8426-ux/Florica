@@ -1,26 +1,21 @@
-name: Run Python Script
+import asyncio
+import logging
+import sys
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import CommandStart
 
-on:
-  push:
-    branches: [ main ]
+TOKEN = "YOUR_BOT_TOKEN_HERE"
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+dp = Dispatcher()
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+@dp.message(CommandStart())
+async def command_start_handler(message: types.Message) -> None:
+    await message.answer(f"Привет, {message.from_user.full_name}! Это простой Telegram-бот на Python.")
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+async def main() -> None:
+    bot = Bot(token=TOKEN)
+    await dp.start_polling(bot)
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
-      - name: Run Python script
-        run: python main.py
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+    asyncio.run(main())
