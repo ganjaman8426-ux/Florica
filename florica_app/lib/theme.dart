@@ -28,5 +28,5 @@ final ThemeData floricaTheme = ThemeData(
       foregroundColor: ivory,
     ),
   ),
-  cardTheme: const CardTheme(color: Colors.white),
+  cardTheme: const CardThemeData(color: Colors.white),
 );
