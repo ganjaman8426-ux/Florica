@@ -24,7 +24,7 @@ class BouquetDetailScreen extends StatelessWidget {
               height: 240,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: sage.withOpacity(0.2),
+                color: sageLight,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Center(child: Icon(Icons.local_florist, color: sage, size: 80)),
