@@ -25,6 +25,9 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate platform directories (android/ios)
+        run: flutter create --platforms=android,ios --org md.florica --project-name florica_app .
+
       - name: Install dependencies
         run: flutter pub get
 

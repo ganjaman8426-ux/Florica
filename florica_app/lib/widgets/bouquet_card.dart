@@ -20,7 +20,7 @@ class BouquetCard extends StatelessWidget {
           children: [
             Container(
               height: 140,
-              color: sage.withValues(alpha: 0.2),
+              color: sage.withOpacity(0.2),
               child: bouquet.imageUrl.isNotEmpty
                   ? Image.network(bouquet.imageUrl, fit: BoxFit.cover)
                   : const Center(child: Icon(Icons.local_florist, color: sage, size: 48)),
